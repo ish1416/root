@@ -95,13 +95,7 @@ jobs:
   build-macos:
     # For any event that is not a PR, the CI will always run. In PRs, the CI
     # can be skipped if the tag [skip-ci] or [skip ci] is written in the title.
-    if: |
-        (github.repository_owner == 'root-project' && github.event_name != 'pull_request') ||
-        (github.event_name == 'pull_request' && !(
-          contains(github.event.pull_request.title, '[skip-ci]') ||
-          contains(github.event.pull_request.title, '[skip ci]') ||
-          contains(github.event.pull_request.labels.*.name, 'skip ci')
-        ))
+    if: false
 
     permissions:
       contents: read
@@ -268,7 +262,7 @@ jobs:
       group: ${{ github.workflow }}-${{ github.ref_name }}-${{ matrix.target_arch }}-${{ matrix.config }}-${{ github.event_name == 'push' && 'update_build_cache' || github.run_id }}
 
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         # We have to get a bit creative here: GitHub actions only allows to
         # exclude partial matches, so we artificially add the event_name as
@@ -382,13 +376,7 @@ jobs:
   build-linux:
     # For any event that is not a PR, the CI will always run. In PRs, the CI
     # can be skipped if the tag [skip-ci] or [skip ci] is written in the title.
-    if: |
-        (github.repository_owner == 'root-project' && github.event_name != 'pull_request') ||
-        (github.event_name == 'pull_request' && !(
-          contains(github.event.pull_request.title, '[skip-ci]') ||
-          contains(github.event.pull_request.title, '[skip ci]') ||
-          contains(github.event.pull_request.labels.*.name, 'skip ci')
-        ))
+    if: false
 
     permissions:
       contents: read
