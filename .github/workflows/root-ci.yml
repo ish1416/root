@@ -79,6 +79,13 @@ env:
   GLOBAL_OVERRIDES: 'asserts=ON LLVM_ENABLE_ASSERTIONS=ON'
   ROOT_TEST_S3_ACCESS_KEY: ${{ secrets.ROOT_TEST_S3_ACCESS_KEY }}
   ROOT_TEST_S3_SECRET_KEY: ${{ secrets.ROOT_TEST_S3_SECRET_KEY }}
+  # PRs from fork can't read repo variables, so here we use anonymous read-only mode.
+  # For workflows from the root repo, we can enable/disable sccache using USE_SCCACHE
+  SCCACHE_ENABLED: ${{ github.event_name == 'pull_request' || ( vars.USE_SCCACHE == 'true' && contains(fromJSON('["pull_request", "workflow_dispatch", "push"]'), github.event_name) ) }}
+  SCCACHE_GHA_ENABLED: false
+  SCCACHE_BUCKET: ROOT-build-artifacts
+  SCCACHE_ENDPOINT: https://s3.cern.ch
+  SCCACHE_REGION: auto
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -480,12 +487,6 @@ jobs:
       INSTALL_DIR: /github/home/ROOT-CI/install
       POST_INSTALL_DIR: /github/home/ROOT-CI/PostInstall
       PYTHON_VENV: ${{ matrix.python_venv || '/py-venv/ROOT-CI' }}
-      # From forks, USE_SCCACHE is always unset, so for PRs we default to trying to read it
-      SCCACHE_ENABLED: ${{ github.event_name == 'pull_request' || ( vars.USE_SCCACHE == 'true' && contains(fromJSON('["pull_request", "workflow_dispatch", "push"]'), github.event_name) ) }}
-      SCCACHE_GHA_ENABLED: false
-      SCCACHE_BUCKET: ROOT-build-artifacts
-      SCCACHE_ENDPOINT: https://s3.cern.ch
-      SCCACHE_REGION: auto
       SCCACHE_S3_KEY_PREFIX: 'sccache/${{ matrix.image }}'
 
     steps:
