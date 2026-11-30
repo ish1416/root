@@ -312,6 +312,7 @@ jobs:
           if "%SCCACHE_ENABLED%"=="true" (
             >>"%GITHUB_ENV%" echo CMAKE_CXX_COMPILER_LAUNCHER=sccache
             >>"%GITHUB_ENV%" echo CMAKE_C_COMPILER_LAUNCHER=sccache
+            >>"%GITHUB_ENV%" echo SCCACHE_LOG=debug
             if "%S3_ID%"=="" (
               rem No credentials: read-only mode (likely a fork PR)
               >>"%GITHUB_ENV%" echo SCCACHE_S3_NO_CREDENTIALS=1
@@ -327,6 +328,8 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ env.SCCACHE_ENABLED == 'true' && secrets.SCCACHE_S3_ACCESS_SECRET || '' }}
         shell: cmd
         run: "C:\\setenv.bat ${{ matrix.target_arch }} &&
+              setx SCCACHE_LOG debug &&
+              setx SCCACHE_ERROR_LOG sccache_log.txt &&
               python .github/workflows/root-ci-config/build_root.py
                     --buildtype       ${{ matrix.config }}
                     --platform        windows10
@@ -384,6 +387,7 @@ jobs:
         shell: cmd
         run: |
           sccache --show-stats
+          type sccache_log.txt
           exit /b 0
 
       - name: Upload test results
