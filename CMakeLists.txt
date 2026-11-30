@@ -17,6 +17,13 @@ if(WIN32)
   # to keep the old way of selecting the runtime library with the -MD/-MDd compiler flag
   cmake_policy(SET CMP0091 OLD)
   set(CMAKE_SKIP_TEST_ALL_DEPENDENCY TRUE)
+
+  find_program(SCCACHE sccache REQUIRED)
+  message(WARNING "CMake Version is ${CMAKE_VERSION}")
+  set(CMAKE_C_COMPILER_LAUNCHER ${SCCACHE})
+  set(CMAKE_CXX_COMPILER_LAUNCHER ${SCCACHE})
+  set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
+  cmake_policy(SET CMP0141 NEW)
 endif()
 
 if(CMAKE_HOST_APPLE)
