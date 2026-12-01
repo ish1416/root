@@ -45,6 +45,8 @@ COMPRESSIONLEVEL = 1 if WINDOWS else 2
 def main():
     # openstack.enable_logging(debug=True)
 
+    print(os.environ)
+
     # used when uploading artifacts, calculate early since build times are inconsistent
     yyyy_mm_dd = datetime.datetime.today().strftime('%Y-%m-%d')
 
